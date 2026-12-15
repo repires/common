@@ -1,0 +1,43 @@
+name: Issue lifecycle read-only preview
+
+on:
+  workflow_call:
+    inputs:
+      issue:
+        type: string
+        default: ''
+        description: Optional issue or PR number
+      labels-only:
+        type: boolean
+        default: false
+      migrate:
+        type: boolean
+        default: false
+      retire:
+        type: boolean
+        default: false
+      confirm-client-cutover:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.repository }}-issue-lifecycle-preview
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    uses: projectbluefin/actions/.github/workflows/reusable-issue-lifecycle-preview.yml@v1
+    with:
+      issue: ${{ inputs.issue }}
+      labels-only: ${{ inputs.labels-only }}
+      migrate: ${{ inputs.migrate }}
+      retire: ${{ inputs.retire }}
+      confirm-client-cutover: ${{ inputs['confirm-client-cutover'] }}
