@@ -1,0 +1,42 @@
+name: Issue Lifecycle Read-Only Preview
+
+on:
+  workflow_call:
+    # requires: any
+    inputs:
+      issue:
+        type: string
+        default: ''
+        description: Optional issue or PR number; empty uses the event or repository sweep
+      labels-only:
+        type: boolean
+        default: false
+        description: Quiet label repair without comments, mentions, or closure
+      migrate:
+        type: boolean
+        default: false
+        description: Quiet full-history alias and retired-label migration
+      retire:
+        type: boolean
+        default: false
+        description: Retire obsolete definitions only after assignments are migrated
+      confirm-client-cutover:
+        type: boolean
+        default: false
+        description: Confirm supported callers no longer write retired labels
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.repository }}-issue-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    uses: projectbluefin/actions/.github/workflows/reusable-issue-lifecycle-preview.yml@v1
+    with:
+      issue: ${{ inputs.issue }}
+      labels-only: ${{ inputs.labels-only || inputs.migrate }}
+      migrate: ${{ inputs.migrate }}
+      retire: ${{ inputs.retire }}
+      confirm-client-cutover: ${{ inputs['confirm-client-cutover'] }}
